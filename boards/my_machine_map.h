@@ -31,27 +31,27 @@
  *                          VB |           | +3V
  *              AUX Out0   C13 |           | GND
  *          Coolant Flood  C14 |           | +5V
- *               AUX Out1  C15 | *     - * | B9   I2C SDA
+ *        A-step/AUX Out1  C15 | *     - * | B9   I2C SDA
  *                         RST |      |K|  | B8   I2C SCL
  *                  Reset   A0 |       -   | B7   UART11-RX/OUT3
- *         Index/IN8   A1 |           | B6   UART11-TX/OUT2
+ *              Index/IN8   A1 |           | B6   UART11-TX/OUT2
  *        SPN EN(TX)/OUT7   A2 |           | B5   Z-Step
  *       SPN DIR(RX)/OUT8   A3 |    / \    | B4   Z-Dir
- *                X-Limit   A4 |   <MCU>   | B3   Toolsetter/IN2
+ *                X-Limit   A4 |   <MCU>   | B3   Toolsetter/IN2/A-Limit
  *          Encoder Pulse   A5 |    \ /    | A15  Y-Limit
  *                 Probe    A6 |           | A12  USB D+
  *        PRB Disconnect    A7 |   -   -   | A11  USB D-
  *                SPN-PWM   B0 |  |R| |B|  | A10  MPG/DRO RX
  *              LED0/PWM0   B1 |   -   -   | A9   MPG/DRO TX
- *      SPN1-EM/OUT6/AIn0   B2 |           | A8   BLtouch(PWM1)/OUT3
- *         MotorFault/IN1  B10 |           | B15  Y-Dir
+ *       SPN1-EN/OUT6/AIn0  B2 |           | A8   BLtouch(PWM1)/OUT6(SPN1_PWM)
+ *   MotorFault/IN1/A-dir  B10 |           | B15  Y-Dir
  *                         +3V |   -----   | B14  Y-Step
  *                         GND |  |     |  | B13  X-Dir
  *                         +5V |  | USB |  | B12  X-Step
  *                              -----------
  */
 
- #if N_ABC_MOTORS > 0
+ #if N_ABC_MOTORS > 1
  #error "Axis configuration is not supported!"
  #endif
  
@@ -117,6 +117,16 @@
 
 #define LIMIT_INMODE            GPIO_BITBAND
 
+//Define ganged axis or A axis step pulse and step direction output pins.
+#if N_ABC_MOTORS > 0
+ #define M3_AVAILABLE            // Stepper spindle
+ #define M3_STEP_PORT            GPIOC
+ #define M3_STEP_PIN             15
+ #define M3_DIRECTION_PORT       GPIOB
+ #define M3_DIRECTION_PIN        10
+ #define M3_LIMIT_PORT           GPIOB
+ #define M3_LIMIT_PIN            3
+#endif
  
  // Define stepper driver enable/disable output pin.
  #define STEPPERS_ENABLE_PORT    GPIOC
@@ -147,6 +157,7 @@
 
 
 // PWM outputs
+
 #ifdef PWM_SERVO_ENABLE
  #define AUXOUTPUT1_PWM_PORT     GPIOA // SERVOS BLTOUCH
  #define AUXOUTPUT1_PWM_PIN      8			
@@ -156,14 +167,19 @@
 #endif
 
 // AUX input pins 
-#define AUXINPUT0_PORT         GPIOC
-#define AUXINPUT0_PIN          5
+#ifndef M3_AVAILABLE
+ #define AUXINPUT0_PORT         GPIOC
+ #define AUXINPUT0_PIN          15
+#endif
 
-#define AUXINPUT1_PORT         GPIOB // Motor fault
-#define AUXINPUT1_PIN          10
-
-#define AUXINPUT2_PORT         GPIOB // Toolsetter /QEI-B
-#define AUXINPUT2_PIN          3
+#ifndef M3_AVAILABLE
+ #define AUXINPUT1_PORT         GPIOB // Motor fault
+ #define AUXINPUT1_PIN          10
+#endif
+#ifndef M3_AVAILABLE
+ #define AUXINPUT2_PORT         GPIOB // Toolsetter /QEI-B
+ #define AUXINPUT2_PIN          3
+#endif
 
 #define AUXINPUT7_PORT         GPIOA // Key ( reset)
 #define AUXINPUT7_PIN          0
@@ -246,9 +262,11 @@
  #define I2C_STROBE_PIN          AUXINPUT12_PIN
 #endif
 
+#ifndef M3_AVAILABLE 
 #if MOTOR_FAULT_ENABLE
   #define MOTOR_FAULT_PORT        AUXINPUT1_PORT // 
   #define MOTOR_FAULT_PIN         AUXINPUT1_PIN
+#endif
 #endif
 /*
 #if MOTOR_WARNING_ENABLE
@@ -300,8 +318,10 @@
 #if RGB_LED_ENABLE
  #define LED_GPO_PORT            GPIOB  // 
  #define LED_GPO_PIN             1
-// #define LED_PWM_PORT   GPIOB
- //#define LED_PWM_PIN    1
+// #undef AUXINPUT8_PORT
+// #undef AUXINPUT8_PIN
+// #define LED1_GPO_PORT     GPIOA
+// #define LED1_GPO_PIN      1
 #else
 // #define AUXOUTPUT0_PWM_PORT     GPIOB
 // #define AUXOUTPUT0_PWM_PIN      1			
