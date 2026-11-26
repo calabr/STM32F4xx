@@ -37,3 +37,5 @@ build
 .vscode/c_cpp_properties.json
 *.code-workspace
 platformio.local.ini
+.vscode/extensions.json
+.vscode/launch.json
