@@ -324,6 +324,17 @@
  #define SAFETY_DOOR_PIN         AUXINPUT3_PIN
 #endif
 
+#if RGB_LED_ENABLE
+ #define LED_GPO_PORT            GPIOB  // 
+ #define LED_GPO_PIN             1
+// #undef AUXINPUT8_PORT
+// #undef AUXINPUT8_PIN
+// #define LED1_GPO_PORT     GPIOA
+// #define LED1_GPO_PIN      1
+#else
+// #define AUXOUTPUT0_PWM_PORT     GPIOB
+// #define AUXOUTPUT0_PWM_PIN      1			
+#endif
 
 #if MOTOR_FAULT_ENABLE
    #define MOTOR_FAULT_PORT        AUXINPUT5_PORT // EXP1.1
@@ -359,6 +370,7 @@
 #elif SDCARD_ENABLE
     #define SD_DETECT_PORT       GPIOD // CD_DET
     #define SD_DETECT_PIN        12 	// require interrupt
+
 #endif
 
 // Spindle encoder pins.
@@ -389,5 +401,6 @@
     #define SD_CS_PORT              GPIOC
     #define SD_CS_PIN               9
     #define SPI_PORT                3 // GPIOC, SCK_PIN = 10, MISO_PIN = 11, MOSI_PIN = 12 (SPI3)
+
 #endif
 
