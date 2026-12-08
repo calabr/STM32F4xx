@@ -297,8 +297,8 @@
 
  // Spindle encoder pins.
 #if SPINDLE_ENCODER_ENABLE
- #define RPM_COUNTER_N           2 // Spindle encoder pulse
- #define RPM_TIMER_N             3 //3 // Spindle timer
+ //#define RPM_COUNTER_N           2 // Spindle encoder pulse
+ //#define RPM_TIMER_N             3 //3 // Spindle timer
  #define SPINDLE_PULSE_PORT      GPIOA
  #define SPINDLE_PULSE_PIN       5			//   PA5 or PA15
  #if SPINDLE_SYNC_ENABLE    // require SPINDLE_ENCODER_ENABLE
